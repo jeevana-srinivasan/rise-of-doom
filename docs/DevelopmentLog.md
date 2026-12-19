@@ -877,3 +877,161 @@ implementation, beginning with the real-time camera engine.
 ## Next Phase
 
 Phase 2 — Camera Engine.
+
+---
+
+# Development Entry 008
+
+**Phase:** Phase 2 — Camera Engine
+
+**Status:** Implementation and testing completed; GitHub publication pending.
+
+## Objective
+
+Implement a reliable real-time webcam capture and display system that establishes the foundation for subsequent computer vision and augmented reality features.
+
+## Files Created
+
+- src/config.py
+- src/data_models.py
+- src/camera.py
+- src/main.py
+- tests/test_camera.py
+- tests/test_data_models.py
+- tests/test_main.py
+- docs/TestScenarios.md
+- docs/Performance.md
+
+## Implementation Completed
+
+### Centralized Configuration
+
+Implemented configuration dataclasses to manage camera resolution, target frame rate, device selection, mirroring, capture failure limits and display settings.
+
+Configuration objects were defined as frozen dataclasses to prevent accidental modification during normal execution.
+
+### Frame Data Model
+
+Introduced FrameData to encapsulate:
+
+- Sequential frame identifier.
+- Monotonic frame timestamp.
+- NumPy image array.
+- Actual frame dimensions.
+- Timestamp conversion.
+
+Frame dimensions are calculated from the image array to prevent inconsistent metadata.
+
+### Camera Engine
+
+Implemented webcam initialization and continuous frame capture using OpenCV VideoCapture.
+
+The camera engine supports:
+
+- Configurable camera device selection.
+- Resolution and FPS configuration.
+- Horizontal frame mirroring.
+- Sequential frame identifiers.
+- Monotonic timestamps.
+- Camera information retrieval.
+- Temporary capture failure handling.
+- Consecutive capture failure detection.
+- Custom CameraError exceptions.
+- Context-manager-based resource management.
+
+The camera backend was automatically selected as Microsoft Media Foundation (MSMF).
+
+### Application Controller
+
+Implemented the main application entry point.
+
+The application supports:
+
+- Continuous camera frame processing.
+- Real-time OpenCV display.
+- Rolling FPS calculation.
+- Optional FPS overlay.
+- Configurable display settings.
+- Keyboard exit controls.
+- Window closure handling.
+- Camera and display resource cleanup.
+
+The application is executed using:
+
+    python -m src.main
+
+### Automated Testing
+
+Introduced Pytest-based unit testing using synthetic NumPy images and mocked camera dependencies.
+
+Tests verify:
+
+- Camera initialization.
+- Initialization failure.
+- Frame capture.
+- Sequential frame identifiers.
+- Temporary capture failure recovery.
+- Consecutive failure handling.
+- Frame mirroring.
+- Camera resource cleanup.
+- Frame dimension calculation.
+- Timestamp conversion.
+- FPS calculation.
+
+Automated testing does not require physical webcam activation.
+
+## Verification Results
+
+| Metric | Result |
+|---|---|
+| Camera Initialization | Successful |
+| Camera Backend | MSMF |
+| Actual Resolution | 1280 × 720 |
+| Camera-Reported FPS | 30.0 |
+| Frames Processed | 986 |
+| Capture Duration | 34.35 seconds |
+| Average Application FPS | 28.68 |
+| Automated Tests | 16 |
+| Automated Tests Passed | 16 |
+| Automated Tests Failed | 0 |
+| Test Execution Time | 0.56 seconds |
+| Keyboard Exit | Successful |
+
+## Architectural Decisions
+
+- Use OpenCV for webcam capture and initial rendering.
+- Allow OpenCV to select the camera backend automatically.
+- Maintain a sequential processing loop initially.
+- Use monotonic timestamps for elapsed-time calculations.
+- Calculate FPS using a rolling window of 60 timestamps.
+- Permit up to four consecutive unsuccessful frame reads before raising an error on the fifth.
+- Use context managers for deterministic camera resource cleanup.
+- Separate configuration, data representation, camera capture and application control into independent modules.
+- Use mocking to test camera behaviour independently of physical hardware.
+
+## Performance Assessment
+
+The camera engine achieved an average frame rate of 28.68 FPS at 1280 × 720 resolution.
+
+This satisfies the preliminary performance target of 24–30 FPS for the camera-only application.
+
+The measurement shall be used as the baseline for later landmark tracking and augmented reality rendering benchmarks.
+
+## Known Limitations
+
+- Computer vision models have not yet been integrated.
+- Gesture recognition is not implemented.
+- Magical effects and armour rendering are not implemented.
+- CPU and memory usage have not yet been profiled.
+- Long-duration stability and alternative webcam compatibility remain unverified.
+- Sustained performance with multiple computer vision models remains unknown.
+
+## Outcome
+
+Rise of Doom now contains a functional real-time camera application with modular architecture, configurable capture settings, FPS measurement, resource management and automated testing.
+
+## Next Phase
+
+Phase 3 — Computer Vision and Landmark Tracking.
+
+The next phase shall introduce pretrained MediaPipe models for hand, face and body tracking and evaluate their individual and combined performance.

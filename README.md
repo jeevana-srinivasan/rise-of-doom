@@ -32,9 +32,32 @@ requiring cloud-based inference or additional physical hardware.
 
 ## Project Status
 
-> **Phase 1 — Project Initialization completed locally.**
->
-> Next phase: Phase 2 — Camera Engine.
+> **Phase 2 — Camera Engine: Completed locally**
+
+Rise of Doom currently supports:
+
+- Real-time webcam capture at 1280 × 720 resolution.
+- Configurable camera and display settings.
+- Mirrored video output.
+- Structured frame data with monotonic timestamps.
+- Real-time FPS measurement.
+- Camera failure handling and graceful resource cleanup.
+- Automated camera engine and utility tests.
+
+### Verified Results
+
+| Metric | Result |
+|---|---|
+| Average Application FPS | 28.68 FPS |
+| Frame Resolution | 1280 × 720 |
+| Automated Tests | 16/16 passed |
+| Camera Backend | Microsoft Media Foundation |
+
+The next development milestone is real-time hand, face and
+upper-body landmark tracking.
+
+Magical discs and Doctor Doom transformation effects remain
+planned features.
 
 ## The Experience
 
@@ -434,10 +457,36 @@ python -c "from mediapipe.tasks.python import vision; print('MediaPipe Tasks API
 
 ### Running the Application
 
-The application entry point is planned for Phase 2.
+After installing the required dependencies and activating
+the virtual environment, execute:
 
-Execution instructions, model download scripts and usage examples
-will be added as the corresponding modules are implemented.
+```powershell
+python -m src.main
+```
+
+The application opens a live, mirrored webcam feed with
+optional real-time FPS information.
+
+#### Controls
+
+| Key | Action |
+|---|---|
+| Q | Exit application |
+| Esc | Exit application |
+
+Camera and display preferences can be modified in
+`src/config.py`.
+
+### Running Automated Tests
+
+```powershell
+python -m pytest tests/ -v
+```
+
+Current results: **16 tests passed**.
+
+Camera dependencies are mocked during automated testing,
+so a physical webcam is not required to run the unit tests.
 
 ## Development Roadmap
 
@@ -517,6 +566,8 @@ Application test cases will be introduced alongside implementation.
 | [Architecture](docs/Architecture.md) | System architecture and module responsibilities |
 | [Roadmap](docs/Roadmap.md) | Development phases and progress tracking |
 | [Development Log](docs/DevelopmentLog.md) | Implementation history and technical decisions |
+| [Testing](docs/TestScenarios.md) | Test scenarios and verification results |
+| [Performance](docs/Performance.md) | Baseline benchmarks and performance evaluation |
 
 ## Privacy
 

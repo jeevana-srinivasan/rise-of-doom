@@ -83,25 +83,25 @@ Deferred to later implementation phases:
 
 ### Phase 2 — Camera Engine
 
-**Status: Pending**
+**Status: Completed**
 
 **Objective:** Build a reliable real-time webcam application.
 
-- [ ] Implement centralized camera configuration.
-- [ ] Implement OpenCV webcam initialization.
-- [ ] Implement continuous frame capture.
-- [ ] Configure camera resolution.
-- [ ] Implement mirrored camera output.
-- [ ] Assign timestamps to frames.
-- [ ] Implement FPS measurement.
-- [ ] Implement optional debugging information.
-- [ ] Implement camera failure handling.
-- [ ] Implement graceful application shutdown.
-- [ ] Measure baseline webcam performance.
-- [ ] Test camera functionality.
-- [ ] Document implementation and results.
-- [ ] Update README.
-- [ ] Commit and push changes.
+- [x] Implement centralized camera configuration.
+- [x] Implement OpenCV webcam initialization.
+- [x] Implement continuous frame capture.
+- [x] Configure camera resolution.
+- [x] Implement mirrored camera output.
+- [x] Assign timestamps to frames.
+- [x] Implement FPS measurement.
+- [x] Implement optional debugging information.
+- [x] Implement camera failure handling.
+- [x] Implement graceful application shutdown.
+- [x] Measure baseline webcam performance.
+- [x] Test camera functionality.
+- [x] Document implementation and results.
+- [x] Update README.
+- [x] Commit and push changes.
 
 **Expected modules:**
 
@@ -649,8 +649,8 @@ The schedule is an initial planning estimate rather than a fixed deadline.
 
 | Milestone | Completion Criteria | Status |
 |---|---|---|
-| M1 — Project Foundation | Environment, repository and initial documentation completed | In Progress |
-| M2 — Camera Engine | Functional real-time webcam application | Pending |
+| M1 — Project Foundation | Environment, repository and initial documentation completed | Completed |
+| M2 — Camera Engine | Functional real-time webcam application | Completed |
 | M3 — Computer Vision | Reliable hand, face and body tracking | Pending |
 | M4 — Gesture Recognition | All required gestures recognized | Pending |
 | M5 — Mystic Magic | Gesture-controlled mystic green magical discs | Pending |
