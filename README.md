@@ -493,8 +493,8 @@ so a physical webcam is not required to run the unit tests.
 | Phase | Description | Status |
 |---|---|---|
 | 0 | System Assessment | Preliminary assessment completed |
-| 1 | Project Initialization | In Progress |
-| 2 | Camera Engine | Pending |
+| 1 | Project Initialization | Completed |
+| 2 | Camera Engine | Completed |
 | 3 | Computer Vision and Landmark Tracking | Pending |
 | 4 | Gesture Recognition Engine | Pending |
 | 5 | Mystic Green Magical Discs | Pending |
