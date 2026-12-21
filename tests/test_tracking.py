@@ -2,6 +2,7 @@
 """Tests for the hand tracking engine."""
 
 import pytest
+import math
 
 from types import SimpleNamespace
 from src.config import TrackingConfig
@@ -9,6 +10,7 @@ from src.tracking import TrackingEngine, TrackingError
 from src.tracking import calculate_palm_center
 from src.tracking import calculate_palm_dimensions
 from src.tracking import calculate_palm_dimensions_pixels
+from src.tracking import calculate_palm_orientation
 
 
 def test_tracking_engine_initialization():
@@ -184,4 +186,118 @@ def test_calculate_palm_dimensions_pixels_rejects_insufficient_landmarks():
         calculate_palm_dimensions_pixels(
             landmarks, 1280, 720
         )
+
+
+def test_calculate_palm_orientation_horizontal():
+    """Verify horizontal palm orientation is zero degrees."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.2, y=0.5)
+    landmarks[17] = SimpleNamespace(x=0.6, y=0.5)
+
+    angle = calculate_palm_orientation(landmarks)
+
+    assert angle == pytest.approx(0.0)
+
+
+def test_calculate_palm_orientation_positive_angle():
+    """Verify downward tilt produces a positive angle."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.2, y=0.2)
+    landmarks[17] = SimpleNamespace(x=0.6, y=0.6)
+
+    angle = calculate_palm_orientation(landmarks)
+
+    assert angle == pytest.approx(45.0)
+
+
+def test_calculate_palm_orientation_negative_angle():
+    """Verify upward tilt produces a negative angle."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.2, y=0.6)
+    landmarks[17] = SimpleNamespace(x=0.6, y=0.2)
+
+    angle = calculate_palm_orientation(landmarks)
+
+    assert angle == pytest.approx(-45.0)
+
+
+def test_calculate_palm_orientation_vertical():
+    """Verify vertical palm orientation produces 90 degrees."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.5, y=0.2)
+    landmarks[17] = SimpleNamespace(x=0.5, y=0.6)
+
+    angle = calculate_palm_orientation(landmarks)
+
+    assert angle == pytest.approx(90.0)
+
+
+def test_calculate_palm_orientation_rejects_insufficient_landmarks():
+    """Verify insufficient landmarks are rejected."""
+
+    landmarks = [
+        SimpleNamespace(x=0.5, y=0.5)
+        for _ in range(10)
+    ]
+
+    with pytest.raises(ValueError):
+        calculate_palm_orientation(landmarks)
+
+
+def test_calculate_palm_orientation_rejects_identical_points():
+    """Verify overlapping landmarks do not produce an orientation."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.5, y=0.5)
+    landmarks[17] = SimpleNamespace(x=0.5, y=0.5)
+
+    with pytest.raises(ValueError):
+        calculate_palm_orientation(landmarks)
+
+def test_calculate_palm_orientation_accounts_for_frame_dimensions():
+    """Verify orientation uses actual image pixel dimensions."""
+
+    landmarks = [
+        SimpleNamespace(x=0.0, y=0.0)
+        for _ in range(21)
+    ]
+
+    landmarks[5] = SimpleNamespace(x=0.2, y=0.2)
+    landmarks[17] = SimpleNamespace(x=0.6, y=0.6)
+
+    angle = calculate_palm_orientation(
+        landmarks,
+        frame_width=1280,
+        frame_height=720
+    )
+
+    expected_angle = math.degrees(
+        math.atan2(288, 512)
+    )
+
+    assert angle == pytest.approx(expected_angle)
 

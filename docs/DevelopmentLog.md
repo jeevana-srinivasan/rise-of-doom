@@ -1105,3 +1105,103 @@ execution. Further investigation is pending.
 
 Initial real-time hand tracking successfully integrated
 into the Rise of Doom webcam application.
+
+
+# Development Entry 009
+
+**Date:** 21 December 2026
+
+**Phase:** Phase 3 — Computer Vision and Landmark Tracking
+
+**Status:** Initial hand tracking and palm geometry implementation verified.
+
+## Objective
+
+Extend hand tracking to estimate palm position, dimensions and 2D orientation, providing geometric information for future gesture recognition and magical disc control.
+
+## Implementation
+
+### Palm Centre Estimation
+
+- Implemented `calculate_palm_center()`.
+- Estimated the palm centre using landmarks 0, 5, 9, 13 and 17.
+- Visualized the estimated centre on the webcam feed.
+
+### Palm Dimension Estimation
+
+- Implemented `calculate_palm_dimensions()`.
+- Estimated palm width using landmarks 5 and 17.
+- Estimated palm length using landmarks 0 and 9.
+- Implemented `calculate_palm_dimensions_pixels()` to calculate apparent dimensions in image pixels.
+- Displayed palm width and length in the webcam feed.
+
+### Palm Orientation Estimation
+
+- Implemented `calculate_palm_orientation()`.
+- Used landmarks 5 and 17 to estimate the palm's 2D image-space orientation.
+- Calculated the angle using `math.atan2()`.
+- Converted the result from radians to degrees.
+- Accounted for the actual frame width and height when calculating image-space orientation.
+- Added validation for insufficient and overlapping landmarks.
+- Visualized the orientation line and numerical angle.
+
+## Automated Testing
+
+Added tests covering:
+
+- Horizontal orientation.
+- Positive orientation.
+- Negative orientation.
+- Vertical orientation.
+- Insufficient landmarks.
+- Identical landmark positions.
+- Frame-dimension-aware orientation calculation.
+
+Existing tracking tests and the complete project test suite passed.
+
+## Webcam Verification
+
+- Camera resolution: 1280 × 720
+- Camera-reported FPS: 30
+- Total processed frames: 1909
+- Capture duration: 80.11 seconds
+- Average application FPS: 23.82
+
+Manual observations:
+
+- Palm angle changed during wrist rotation.
+- Angle remained approximately stable while the hand was stationary.
+- Orientation was verified with both hands.
+- Palm dimensions and orientation were visible in the webcam feed.
+- Application exited successfully and released resources.
+
+## Technical Decisions
+
+- Use MCP landmarks 5 and 17 as the palm orientation reference.
+- Use image-space coordinates for visualization.
+- Keep palm orientation as a 2D measurement rather than treating it as complete 3D orientation.
+- Retain the existing CPU-based MediaPipe inference pipeline.
+
+## Known Limitations
+
+- Palm orientation represents rotation in the camera image plane, not full 3D palm orientation.
+- Apparent palm dimensions depend on camera distance and perspective.
+- Average integrated application performance was 23.82 FPS, slightly below the preliminary 24 FPS lower target.
+- A MediaPipe NORM_RECT warning remains under investigation.
+- Landmark smoothing and tracking-loss handling are not yet implemented.
+
+## Outcome
+
+Palm centre, apparent dimensions and 2D orientation estimation are implemented and visually verified.
+
+These measurements establish the geometric foundation for future wrist-controlled magical disc rotation, tilting and scaling.
+
+## Next Development Tasks
+
+- Left/right hand identification.
+- Landmark smoothing.
+- Tracking-loss handling.
+- Face tracking.
+- Upper-body tracking.
+- Combined tracking performance evaluation.
+

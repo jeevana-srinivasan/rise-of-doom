@@ -100,6 +100,34 @@ def calculate_palm_dimensions_pixels(
     return palm_width, palm_length
 
 
+def calculate_palm_orientation(hand_landmarks, frame_width: int = 1, frame_height: int = 1) -> float:
+    """Calculate the 2D palm orientation angle in degrees."""
+
+    # Landmarks 5 and 17 are required.
+    if len(hand_landmarks) <= 17:
+        raise ValueError("Insufficient hand landmarks.")
+
+    index_mcp = hand_landmarks[5]
+    little_mcp = hand_landmarks[17]
+
+    # Calculate the difference between the two landmark positions.
+    delta_x = (little_mcp.x - index_mcp.x) * frame_width
+    delta_y = (little_mcp.y - index_mcp.y) * frame_height
+
+    # An angle cannot be calculated if both points overlap.
+    if math.isclose(delta_x, 0.0, rel_tol=0.0, abs_tol=1e-9) and \
+       math.isclose(delta_y, 0.0, rel_tol=0.0, abs_tol=1e-9):
+        raise ValueError(
+            "Palm orientation cannot be calculated from identical landmarks."
+        )
+
+    # Calculate angle in radians and convert it to degrees.
+    angle_radians = math.atan2(delta_y, delta_x)
+    angle_degrees = math.degrees(angle_radians)
+
+    return angle_degrees
+
+
 
 class TrackingEngine:
     """Manages MediaPipe hand landmark detection."""
@@ -262,7 +290,24 @@ class TrackingEngine:
                 height
             )
 
-            # Display palm dimensions near the palm.
+            # Calculate the palm's image-space orientation.
+            palm_angle = calculate_palm_orientation(
+                hand_landmarks,
+                width,
+                height
+            )
+
+            # Draw the line used to estimate palm orientation.
+            cv2.line(
+                frame,
+                points[5],
+                points[17],
+                (255, 0, 255),
+                3,
+                cv2.LINE_AA
+            )
+
+            # Display palm dimensions.
             cv2.putText(
                 frame,
                 f"W: {palm_width:.1f}px  L: {palm_length:.1f}px",
@@ -274,6 +319,17 @@ class TrackingEngine:
                 cv2.LINE_AA
             )
 
+            # Display palm orientation.
+            cv2.putText(
+                frame,
+                f"Angle: {palm_angle:.1f} deg",
+                (palm_center[0] + 15, palm_center[1] + 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 0, 255),
+                2,
+                cv2.LINE_AA
+            )
 
 
     def release(self) -> None:

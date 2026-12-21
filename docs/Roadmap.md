@@ -114,7 +114,7 @@ Deferred to later implementation phases:
 
 ### Phase 3 — Computer Vision and Landmark Tracking
 
-**Status: Pending**
+**Status: In progress**
 
 **Objective:** Track both hands, face and upper body in real time.
 
@@ -134,10 +134,10 @@ Deferred to later implementation phases:
 - [x] Detect both hands simultaneously.
 - [x] Extract hand landmarks.
 - [ ] Identify left and right hands.
-- [ ] Estimate palm centres.
-- [ ] Estimate palm dimensions.
+- [x] Estimate palm centres.
+- [x] Estimate palm dimensions.
 - [ ] Estimate wrist rotation.
-- [ ] Estimate palm orientation.
+- [x] Estimate palm orientation.
 - [ ] Track hand movement across frames.
 
 #### Face Tracking
@@ -169,7 +169,7 @@ Deferred to later implementation phases:
 - [x] Implement optional landmark visualization.
 - [ ] Test simultaneous hand, face and pose tracking.
 - [ ] Measure tracking inference performance.
-- [x] Document implementation and results.
+- [ ] Document implementation and results.
 - [ ] Update README.
 - [ ] Commit and push changes.
 
