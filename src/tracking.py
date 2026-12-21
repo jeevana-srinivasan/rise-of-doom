@@ -1,0 +1,172 @@
+"""Hand tracking implementation for Rise of Doom."""
+
+import cv2
+import mediapipe as mp
+
+from pathlib import Path
+
+from src.config import TrackingConfig
+from src.data_models import FrameData
+
+
+class TrackingError(RuntimeError):
+    """Raised when the tracking engine cannot operate correctly."""
+
+    pass
+
+
+class TrackingEngine:
+    """Manages MediaPipe hand landmark detection."""
+
+    def __init__(self, config: TrackingConfig):
+        self.config = config
+        self._landmarker = None
+        self._last_timestamp_ms = -1
+
+    def open(self) -> None:
+        """Initialize the MediaPipe hand landmarker."""
+
+        if self._landmarker is not None:
+            return
+
+        model_path = Path(self.config.model_path)
+
+        if not model_path.is_file():
+            raise TrackingError(
+                f"Hand landmarker model not found: {model_path}"
+            )
+
+        try:
+            options = mp.tasks.vision.HandLandmarkerOptions(
+                base_options=mp.tasks.BaseOptions(
+                    model_asset_path=str(model_path)
+                ),
+                running_mode=mp.tasks.vision.RunningMode.VIDEO,
+                num_hands=self.config.num_hands,
+                min_hand_detection_confidence=(
+                    self.config.min_hand_detection_confidence
+                ),
+                min_hand_presence_confidence=(
+                    self.config.min_hand_presence_confidence
+                ),
+                min_tracking_confidence=(
+                    self.config.min_tracking_confidence
+                )
+            )
+
+            self._landmarker = (
+                mp.tasks.vision.HandLandmarker.create_from_options(
+                    options
+                )
+            )
+
+        except Exception as error:
+            raise TrackingError(
+                f"Failed to initialize hand tracking: {error}"
+            ) from error
+
+    @property
+    def is_open(self) -> bool:
+        """Check whether the tracking engine is initialized."""
+
+        return self._landmarker is not None
+
+    
+    def process(self, frame_data: FrameData):
+        """Detect hand landmarks in a captured camera frame."""
+
+        if not self.is_open:
+            raise TrackingError(
+                "Tracking engine is not initialized."
+            )
+
+        # Convert nanoseconds to milliseconds.
+        timestamp_ms = frame_data.timestamp_ns // 1_000_000
+
+        # Ensure timestamps are strictly increasing.
+        timestamp_ms = max(
+            timestamp_ms,
+            self._last_timestamp_ms + 1
+        )
+
+        self._last_timestamp_ms = timestamp_ms
+
+        # Convert OpenCV BGR image to RGB.
+        rgb_frame = cv2.cvtColor(
+            frame_data.image,
+            cv2.COLOR_BGR2RGB
+        )
+
+        # Wrap the image in MediaPipe's image format.
+        mp_image = mp.Image(
+            image_format=mp.ImageFormat.SRGB,
+            data=rgb_frame
+        )
+
+        try:
+            result = self._landmarker.detect_for_video(
+                mp_image,
+                timestamp_ms
+            )
+
+        except Exception as error:
+            raise TrackingError(
+                f"Hand tracking failed: {error}"
+            ) from error
+
+        return result
+
+    def draw_landmarks(self, frame, result) -> None:
+        """Draw detected hand landmarks and connections on a frame."""
+
+        height, width = frame.shape[:2]
+
+        connections = (
+            mp.tasks.vision.HandLandmarksConnections.HAND_CONNECTIONS
+        )
+
+        for hand_landmarks in result.hand_landmarks:
+            # Convert normalized landmark coordinates to pixel coordinates.
+            points = []
+            for landmark in hand_landmarks:
+                x = int(landmark.x * width)
+                y = int(landmark.y * height)
+                points.append((x, y))
+
+            # Draw connections between landmarks.
+            for connection in connections:
+                start = points[connection.start]
+                end = points[connection.end]
+
+                cv2.line(
+                    frame, start, end,
+                    (0, 255, 0), 2, cv2.LINE_AA
+                )
+
+            # Draw individual landmark points.
+            for point in points:
+                cv2.circle(
+                    frame, point, 4,
+                    (0, 255, 255), -1, cv2.LINE_AA
+                )
+
+
+    def release(self) -> None:
+        """Release MediaPipe resources."""
+
+        if self._landmarker is not None:
+            self._landmarker.close()
+            self._landmarker = None
+
+        self._last_timestamp_ms = -1
+
+    def __enter__(self):
+        """Initialize tracking when entering a context."""
+
+        self.open()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        """Release tracking resources when leaving a context."""
+
+        self.release()

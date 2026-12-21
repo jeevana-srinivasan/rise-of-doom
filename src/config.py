@@ -23,6 +23,16 @@ class DisplayConfig:
     show_fps: bool = True
     fullscreen: bool = False
 
+@dataclass(frozen=True)
+class TrackingConfig:
+    """Configuration settings for computer vision tracking."""
+
+    model_path: str = "models/hand_landmarker.task"
+    num_hands: int = 2
+    min_hand_detection_confidence: float = 0.5
+    min_hand_presence_confidence: float = 0.5
+    min_tracking_confidence: float = 0.5
+
 
 @dataclass(frozen=True)
 class AppConfig:
@@ -30,6 +40,7 @@ class AppConfig:
 
     camera: CameraConfig = field(default_factory=CameraConfig)
     display: DisplayConfig = field(default_factory=DisplayConfig)
+    tracking: TrackingConfig = field(default_factory=TrackingConfig)
 
 
 CONFIG = AppConfig()

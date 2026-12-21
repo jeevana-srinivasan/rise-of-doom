@@ -120,8 +120,8 @@ Deferred to later implementation phases:
 
 #### Model Management
 
-- [ ] Identify required MediaPipe Tasks models.
-- [ ] Download hand landmark model.
+- [x] Identify required MediaPipe Tasks models.
+- [x] Download hand landmark model.
 - [ ] Download face landmark model.
 - [ ] Download pose landmark model.
 - [ ] Verify model file integrity and compatibility.

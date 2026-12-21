@@ -6,6 +6,7 @@ from collections import deque
 import cv2
 
 from src.camera import CameraEngine, CameraError
+from src.tracking import TrackingEngine, TrackingError
 from src.config import CONFIG
 
 
@@ -67,77 +68,91 @@ def main() -> int:
             for key, value in camera_info.items():
                 print(f"{key}: {value}")
 
-            cv2.namedWindow(
-                window_name,
-                cv2.WINDOW_NORMAL
-            )
+            with TrackingEngine(CONFIG.tracking) as tracker:
 
-            cv2.resizeWindow(
-                window_name,
-                CONFIG.camera.width,
-                CONFIG.camera.height
-            )
+                print("\nHand tracking initialized successfully.")
 
-            if CONFIG.display.fullscreen:
-                cv2.setWindowProperty(
+                cv2.namedWindow(
                     window_name,
-                    cv2.WND_PROP_FULLSCREEN,
-                    cv2.WINDOW_FULLSCREEN
+                    cv2.WINDOW_NORMAL
                 )
 
-            print("\nApplication started.")
-            print("Press Q or Esc to exit.\n")
+                cv2.resizeWindow(
+                    window_name,
+                    CONFIG.camera.width,
+                    CONFIG.camera.height
+                )
 
-            while True:
+                if CONFIG.display.fullscreen:
+                    cv2.setWindowProperty(
+                        window_name,
+                        cv2.WND_PROP_FULLSCREEN,
+                        cv2.WINDOW_FULLSCREEN
+                    )
 
-                frame_data = camera.read()
+                print("\nApplication started.")
+                print("Press Q or Esc to exit.\n")
 
-                if frame_data is not None:
+                while True:
 
-                    frame = frame_data.image
+                    frame_data = camera.read()
 
-                    current_time = time.monotonic_ns()
+                    if frame_data is not None:
 
-                    timestamps.append(current_time)
+                        frame = frame_data.image
 
-                    if first_frame_timestamp is None:
-                        first_frame_timestamp = current_time
+                        # Calculate FPS.
+                        current_time = time.monotonic_ns()
 
-                    last_frame_timestamp = current_time
+                        timestamps.append(current_time)
 
-                    total_frames += 1
+                        if first_frame_timestamp is None:
+                            first_frame_timestamp = current_time
 
-                    fps = calculate_fps(timestamps)
+                        last_frame_timestamp = current_time
 
-                    if CONFIG.display.show_fps:
-                        draw_fps(frame, fps)
+                        total_frames += 1
 
-                    # Future computer vision and visual
-                    # effects modules will be integrated here.
+                        fps = calculate_fps(timestamps)
 
-                    cv2.imshow(window_name, frame)
+                        # Detect hands using MediaPipe.
+                        result = tracker.process(frame_data)
 
-                key = cv2.waitKey(1) & 0xFF
+                        # Draw detected hand landmarks.
+                        tracker.draw_landmarks(frame, result)
 
-                if key in (ord("q"), ord("Q"), 27):
-                    print("Exit requested.")
-                    break
+                        # Display FPS.
+                        if CONFIG.display.show_fps:
+                            draw_fps(frame, fps)
 
-                if total_frames > 0:
-                    try:
-                        visible = cv2.getWindowProperty(
-                            window_name,
-                            cv2.WND_PROP_VISIBLE
-                        )
-                    except cv2.error:
+                        # Display processed webcam frame.
+                        cv2.imshow(window_name, frame)
+
+                    key = cv2.waitKey(1) & 0xFF
+
+                    if key in (ord("q"), ord("Q"), 27):
+                        print("Exit requested.")
                         break
 
-                    if visible < 1:
-                        print("Display window closed.")
-                        break
+                    if total_frames > 0:
+                        try:
+                            visible = cv2.getWindowProperty(
+                                window_name,
+                                cv2.WND_PROP_VISIBLE
+                            )
+                        except cv2.error:
+                            break
+
+                        if visible < 1:
+                            print("Display window closed.")
+                            break
 
     except CameraError as error:
         print(f"\nCamera error: {error}")
+        exit_code = 1
+
+    except TrackingError as error:
+        print(f"\nTracking error: {error}")
         exit_code = 1
 
     except cv2.error as error:
