@@ -2,6 +2,7 @@
 
 import cv2
 import mediapipe as mp
+import math
 
 from pathlib import Path
 
@@ -32,6 +33,72 @@ def calculate_palm_center(hand_landmarks) -> tuple[float, float]:
     ) / len(PALM_LANDMARK_INDICES)
 
     return center_x, center_y
+
+
+def calculate_palm_dimensions(hand_landmarks) -> tuple[float, float]:
+    """Estimate palm width and length using hand landmarks."""
+
+    required_indices = (0, 5, 9, 17)
+
+    if len(hand_landmarks) <= max(required_indices):
+        raise ValueError("Insufficient hand landmarks.")
+
+    # Extract required landmark coordinates.
+    wrist = hand_landmarks[0]
+    index_mcp = hand_landmarks[5]
+    middle_mcp = hand_landmarks[9]
+    little_mcp = hand_landmarks[17]
+
+    # Estimate palm width.
+    palm_width = math.hypot(
+        little_mcp.x - index_mcp.x,
+        little_mcp.y - index_mcp.y
+    )
+
+    # Estimate palm length.
+    palm_length = math.hypot(
+        middle_mcp.x - wrist.x,
+        middle_mcp.y - wrist.y
+    )
+
+    return palm_width, palm_length
+
+
+def calculate_palm_dimensions_pixels(
+    hand_landmarks,
+    frame_width: int,
+    frame_height: int
+) -> tuple[float, float]:
+    """Calculate palm width and length in image pixels."""
+
+    required_indices = (0, 5, 9, 17)
+
+    if len(hand_landmarks) <= max(required_indices):
+        raise ValueError("Insufficient hand landmarks.")
+
+    wrist = hand_landmarks[0]
+    index_mcp = hand_landmarks[5]
+    middle_mcp = hand_landmarks[9]
+    little_mcp = hand_landmarks[17]
+
+    # Convert normalized coordinates into pixel coordinates.
+    wrist_x, wrist_y = wrist.x * frame_width, wrist.y * frame_height
+    index_x, index_y = index_mcp.x * frame_width, index_mcp.y * frame_height
+    middle_x, middle_y = middle_mcp.x * frame_width, middle_mcp.y * frame_height
+    little_x, little_y = little_mcp.x * frame_width, little_mcp.y * frame_height
+
+    palm_width = math.hypot(
+        little_x - index_x,
+        little_y - index_y
+    )
+
+    palm_length = math.hypot(
+        middle_x - wrist_x,
+        middle_y - wrist_y
+    )
+
+    return palm_width, palm_length
+
 
 
 class TrackingEngine:
@@ -187,6 +254,26 @@ class TrackingEngine:
                 -1,
                 cv2.LINE_AA
             )
+
+            # Calculate palm dimensions in pixels.
+            palm_width, palm_length = calculate_palm_dimensions_pixels(
+                hand_landmarks,
+                width,
+                height
+            )
+
+            # Display palm dimensions near the palm.
+            cv2.putText(
+                frame,
+                f"W: {palm_width:.1f}px  L: {palm_length:.1f}px",
+                (palm_center[0] + 15, palm_center[1] - 15),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 0, 255),
+                2,
+                cv2.LINE_AA
+            )
+
 
 
     def release(self) -> None:
