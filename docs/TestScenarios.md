@@ -159,4 +159,18 @@ Physical webcam capture: Verified.
 
 Baseline performance: Target achieved.
 
-Computer vision and augmented reality functionality: Pending implementation.
+
+## Hand Tracking — Initial Integration Tests
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| HT-01 | Initialize tracking engine | Model loads successfully | Successful | Pass |
+| HT-02 | Detect one hand | 21 landmarks detected | Verified | Pass |
+| HT-03 | Detect two hands | Both hands detected | Verified | Pass |
+| HT-04 | Move hand horizontally | Landmarks follow movement | Verified | Pass |
+| HT-05 | Rotate wrist | Landmark positions respond | Verified | Pass |
+| HT-06 | Change hand orientation | Landmark visualization updates | Verified | Pass |
+| HT-07 | Exit application | Resources released | Successful | Pass |
+
+Note: Manual visual verification was used for these
+initial integration tests.

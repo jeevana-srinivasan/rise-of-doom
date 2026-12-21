@@ -14,6 +14,25 @@ class TrackingError(RuntimeError):
 
     pass
 
+PALM_LANDMARK_INDICES = (0, 5, 9, 13, 17)
+
+
+def calculate_palm_center(hand_landmarks) -> tuple[float, float]:
+    """Calculate the estimated palm centre using five landmarks."""
+
+    if len(hand_landmarks) <= max(PALM_LANDMARK_INDICES):
+        raise ValueError("Insufficient hand landmarks.")
+
+    center_x = sum(
+        hand_landmarks[i].x for i in PALM_LANDMARK_INDICES
+    ) / len(PALM_LANDMARK_INDICES)
+
+    center_y = sum(
+        hand_landmarks[i].y for i in PALM_LANDMARK_INDICES
+    ) / len(PALM_LANDMARK_INDICES)
+
+    return center_x, center_y
+
 
 class TrackingEngine:
     """Manages MediaPipe hand landmark detection."""
@@ -149,6 +168,25 @@ class TrackingEngine:
                     frame, point, 4,
                     (0, 255, 255), -1, cv2.LINE_AA
                 )
+
+            # Calculate the estimated palm centre.
+            center_x, center_y = calculate_palm_center(hand_landmarks)
+
+            # Convert normalized coordinates to pixel coordinates.
+            palm_center = (
+                int(center_x * width),
+                int(center_y * height)
+            )
+
+            # Draw the palm centre.
+            cv2.circle(
+                frame,
+                palm_center,
+                8,
+                (255, 0, 255),
+                -1,
+                cv2.LINE_AA
+            )
 
 
     def release(self) -> None:

@@ -161,3 +161,37 @@ Subsequent phases shall evaluate:
 The Phase 2 camera-engine baseline is recorded as 28.68 FPS at 1280 × 720 resolution.
 
 The complete application's performance remains subject to evaluation during computer vision and rendering implementation.
+
+
+## Initial Hand Tracking Benchmark
+
+Date: 21 December 2026
+
+### Hardware and Camera Configuration
+
+- Camera resolution: 1280 × 720
+- Camera reported FPS: 30
+- Backend: MSMF
+
+### Application Performance
+
+- Total frames: 1346
+- Capture duration: 51.68 seconds
+- Average FPS: 26.03
+
+### Observations
+
+The integrated webcam and hand tracking pipeline
+operated at approximately 26 FPS during manual testing.
+
+This is within the project's preliminary target
+of 24–30 FPS.
+
+### Limitations
+
+- This measurement represents overall application FPS,
+  not isolated MediaPipe inference latency.
+- Face and pose tracking have not been integrated.
+- Performance under simultaneous hand, face and pose
+  inference remains untested.
+- Further benchmarking is required.

@@ -1035,3 +1035,73 @@ Rise of Doom now contains a functional real-time camera application with modular
 Phase 3 — Computer Vision and Landmark Tracking.
 
 The next phase shall introduce pretrained MediaPipe models for hand, face and body tracking and evaluate their individual and combined performance.
+
+
+## 21 December 2026 — Phase 3: Initial Hand Tracking Integration
+
+### Objective
+Integrate MediaPipe Hand Landmarker into the existing
+webcam application and verify real-time hand landmark
+detection and visualization.
+
+### Implementation
+
+1. Implemented MediaPipe HandLandmarker initialization
+   using the existing TrackingConfig.
+2. Configured video-mode inference.
+3. Implemented timestamp handling for successive frames.
+4. Converted captured BGR frames into RGB format.
+5. Implemented hand landmark extraction.
+6. Implemented landmark coordinate conversion from
+   normalized coordinates to pixel coordinates.
+7. Implemented visualization of 21 hand landmarks
+   and their connections.
+8. Integrated TrackingEngine into the main webcam loop.
+9. Implemented tracking resource initialization and cleanup
+   using context managers.
+
+### Testing
+
+- Application initialization: Successful.
+- One-hand detection: Successful.
+- Two-hand detection: Successful.
+- Wrist rotation: Landmark movement observed.
+- Horizontal hand movement: Landmark tracking verified.
+- Hand movement and orientation changes: Verified visually.
+- Application shutdown: Successful.
+
+### Performance Results
+
+- Camera resolution: 1280 × 720
+- Reported camera FPS: 30
+- Total processed frames: 1346
+- Capture duration: 51.68 seconds
+- Average application FPS: 26.03
+
+The measured FPS represents the integrated application
+loop, including hand tracking and frame display.
+
+### Observations
+
+Real-time hand landmark detection and visualization
+are operational.
+
+The application successfully detects one or two hands
+and displays their landmark connections during movement.
+
+A MediaPipe NORM_RECT warning was observed during
+execution. Further investigation is pending.
+
+### Remaining Work
+
+- Left/right hand identification.
+- Palm geometry and orientation estimation.
+- Landmark smoothing.
+- Tracking-loss handling.
+- Face and upper-body tracking.
+- Combined tracking performance evaluation.
+
+### Outcome
+
+Initial real-time hand tracking successfully integrated
+into the Rise of Doom webcam application.
