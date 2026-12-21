@@ -11,6 +11,7 @@ from src.tracking import calculate_palm_center
 from src.tracking import calculate_palm_dimensions
 from src.tracking import calculate_palm_dimensions_pixels
 from src.tracking import calculate_palm_orientation
+from src.tracking import get_hand_label
 
 
 def test_tracking_engine_initialization():
@@ -300,4 +301,42 @@ def test_calculate_palm_orientation_accounts_for_frame_dimensions():
     )
 
     assert angle == pytest.approx(expected_angle)
+
+
+def test_get_hand_label_returns_left():
+    """Verify left-hand classification."""
+
+    classifications = [
+        SimpleNamespace(category_name="Left", score=0.95)
+    ]
+
+    assert get_hand_label(classifications) == "Left"
+
+
+def test_get_hand_label_returns_right():
+    """Verify right-hand classification."""
+
+    classifications = [
+        SimpleNamespace(category_name="Right", score=0.92)
+    ]
+
+    assert get_hand_label(classifications) == "Right"
+
+
+def test_get_hand_label_selects_highest_confidence():
+    """Verify the classification with the highest score is selected."""
+
+    classifications = [
+        SimpleNamespace(category_name="Left", score=0.30),
+        SimpleNamespace(category_name="Right", score=0.90)
+    ]
+
+    assert get_hand_label(classifications) == "Right"
+
+
+def test_get_hand_label_returns_unknown_when_empty():
+    """Verify empty classifications are handled safely."""
+
+    assert get_hand_label([]) == "Unknown"
+
 

@@ -133,7 +133,7 @@ Deferred to later implementation phases:
 - [x] Initialize MediaPipe Hand Landmarker.
 - [x] Detect both hands simultaneously.
 - [x] Extract hand landmarks.
-- [ ] Identify left and right hands.
+- [x] Identify left and right hands.
 - [x] Estimate palm centres.
 - [x] Estimate palm dimensions.
 - [ ] Estimate wrist rotation.
@@ -169,7 +169,7 @@ Deferred to later implementation phases:
 - [x] Implement optional landmark visualization.
 - [ ] Test simultaneous hand, face and pose tracking.
 - [ ] Measure tracking inference performance.
-- [ ] Document implementation and results.
+- [x] Document implementation and results.
 - [ ] Update README.
 - [ ] Commit and push changes.
 

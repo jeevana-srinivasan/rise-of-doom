@@ -32,17 +32,33 @@ requiring cloud-based inference or additional physical hardware.
 
 ## Project Status
 
-> **Phase 2 — Camera Engine: Completed locally**
+> **Phase 3 — Computer Vision and Landmark Tracking: In progress**
 
 Rise of Doom currently supports:
 
 - Real-time webcam capture at 1280 × 720 resolution.
-- Configurable camera and display settings.
 - Mirrored video output.
-- Structured frame data with monotonic timestamps.
+- Real-time MediaPipe hand tracking.
+- Simultaneous detection of up to two hands.
+- Extraction and visualization of hand landmarks.
+- Left/right hand identification.
+- Palm centre and apparent dimension estimation.
+- 2D palm orientation estimation.
 - Real-time FPS measurement.
 - Camera failure handling and graceful resource cleanup.
-- Automated camera engine and utility tests.
+
+### Verified Results
+
+| Metric | Result |
+|---|---|
+| Frame Resolution | 1280 × 720 |
+| Camera Reported FPS | 30 FPS |
+| Integrated Application FPS | 23.82 FPS |
+| Tracking Tests | 22/22 passed |
+| Complete Automated Tests | 16/16 passed |
+| Camera Backend | Microsoft Media Foundation |
+
+Face tracking, pose tracking, gesture recognition, magical discs and Doctor Doom transformation effects remain under development.
 
 ### Verified Results
 
@@ -50,7 +66,7 @@ Rise of Doom currently supports:
 |---|---|
 | Average Application FPS | 28.68 FPS |
 | Frame Resolution | 1280 × 720 |
-| Automated Tests | 16/16 passed |
+| Automated Tests | 38/38 passed |
 | Camera Backend | Microsoft Media Foundation |
 
 The next development milestone is real-time hand, face and
@@ -483,7 +499,7 @@ Camera and display preferences can be modified in
 python -m pytest tests/ -v
 ```
 
-Current results: **16 tests passed**.
+Current results: **38 tests passed**.
 
 Camera dependencies are mocked during automated testing,
 so a physical webcam is not required to run the unit tests.

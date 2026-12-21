@@ -1205,3 +1205,48 @@ These measurements establish the geometric foundation for future wrist-controlle
 - Upper-body tracking.
 - Combined tracking performance evaluation.
 
+# Development Entry 010
+
+**Date:** 21 December 2026
+
+**Phase:** Phase 3 — Computer Vision and Landmark Tracking
+
+**Feature:** Left and Right Hand Identification
+
+**Status:** Implementation and initial webcam verification completed
+
+## Objective
+
+Identify whether each detected hand is the left or right hand using MediaPipe's handedness classification.
+
+## Implementation
+
+- Implemented `get_hand_label()` to extract the hand classification.
+- Selected the classification with the highest confidence score.
+- Added an `Unknown` fallback for empty classification results.
+- Integrated handedness with the corresponding detected hand using its index in the tracking result.
+- Displayed the hand label alongside the existing landmark and palm information.
+
+## Automated Testing
+
+Added tests covering:
+
+- Left-hand classification.
+- Right-hand classification.
+- Highest-confidence classification selection.
+- Empty classification handling.
+
+All automated tests passed.
+
+## Webcam Verification
+
+- Verified handedness labels using the live webcam feed.
+- Observed the displayed labels with the mirrored camera configuration.
+- Retained the existing `mirror=True` configuration without modifying the camera pipeline.
+
+## Outcome
+
+Left/right hand classification is integrated into the hand-tracking visualization.
+
+The classification information can be used by future gesture recognition logic to distinguish between the user's two hands.
+

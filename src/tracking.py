@@ -128,6 +128,20 @@ def calculate_palm_orientation(hand_landmarks, frame_width: int = 1, frame_heigh
     return angle_degrees
 
 
+def get_hand_label(handedness) -> str:
+    """Return the most confident left/right hand classification."""
+
+    if not handedness:
+        return "Unknown"
+
+    best_classification = max(
+        handedness,
+        key=lambda classification: classification.score
+    )
+
+    return best_classification.category_name
+
+
 
 class TrackingEngine:
     """Manages MediaPipe hand landmark detection."""
@@ -239,7 +253,12 @@ class TrackingEngine:
             mp.tasks.vision.HandLandmarksConnections.HAND_CONNECTIONS
         )
 
-        for hand_landmarks in result.hand_landmarks:
+        for hand_index, hand_landmarks in enumerate(result.hand_landmarks):
+            # Get the handedness classification for this detected hand.
+            if hand_index < len(result.handedness):
+                hand_label = get_hand_label(result.handedness[hand_index])
+            else:
+                hand_label = "Unknown"
             # Convert normalized landmark coordinates to pixel coordinates.
             points = []
             for landmark in hand_landmarks:
@@ -324,6 +343,18 @@ class TrackingEngine:
                 frame,
                 f"Angle: {palm_angle:.1f} deg",
                 (palm_center[0] + 15, palm_center[1] + 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 0, 255),
+                2,
+                cv2.LINE_AA
+            )
+
+            # Display the detected hand identity.
+            cv2.putText(
+                frame,
+                f"Hand: {hand_label}",
+                (palm_center[0] + 15, palm_center[1] + 35),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.5,
                 (255, 0, 255),
